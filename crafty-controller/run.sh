@@ -577,7 +577,30 @@ export CRAFTY_WEBSERVER_HOST="0.0.0.0"
 # printf_debug "Debug: Logs folder contents: ${DATA_DIR}/logs"
 # ls -la ${DATA_DIR}/logs
 
-# Start Ingress HTTP->HTTPS proxy (127.0.0.1:8444 -> https://127.0.0.1:8443)
+# Fix Crafty 4.11+ symlink path check: normalize /crafty/servers -> /share/crafty/servers in DB
+# and make files.py resolve symlinks before PurePath.relative_to()
+if [ -f "${CRAFTY_HOME}/app/config/db/crafty.sqlite" ] && command -v sqlite3 >/dev/null 2>&1; then
+    sqlite3 "${CRAFTY_HOME}/app/config/db/crafty.sqlite" "UPDATE servers SET path = REPLACE(path, '/crafty/servers/', '${DATA_DIR}/servers/') WHERE path LIKE '/crafty/servers/%';" 2>/dev/null || true
+fi
+python3 - <<'PYEOF' || true
+from pathlib import Path
+f = Path("/crafty/app/classes/web/routes/api/servers/server/files.py")
+if f.is_file():
+    src = f.read_text(encoding="utf-8")
+    marker = "def _crafty_safe_relative_to("
+    if marker not in src and "PurePath.relative_to(" in src:
+        helper = (
+            "\nimport os as _crafty_os\n"
+            "def _crafty_safe_relative_to(a, b):\n"
+            "    return PurePath(_crafty_os.path.realpath(str(a))).relative_to(PurePath(_crafty_os.path.realpath(str(b))))\n"
+        )
+        src = src.replace("from pathlib import", helper + "from pathlib import", 1)
+        src = src.replace("PurePath.relative_to(", "_crafty_safe_relative_to(")
+        f.write_text(src, encoding="utf-8")
+        print("Wrapper | Patched files.py for symlink-safe PurePath.relative_to", flush=True)
+PYEOF
+
+# Start Ingress HTTP->HTTPS proxy (0.0.0.0:8444 -> https://127.0.0.1:8443)
 printf_info "Starting Ingress reverse proxy on 127.0.0.1:8444..."
 nginx -c /etc/nginx/crafty-ingress.conf || printf_warn "Failed to start Ingress nginx proxy"
 
