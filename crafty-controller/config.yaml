@@ -1,6 +1,6 @@
 # Created with assistance from chatGPT and Claude
 name: Crafty Controller
-version: "1.1.4"
+version: "1.1.5"
 slug: crafty-controller
 description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (host_network TCP+UDP) and built-in IP sync / auto-update.
 url: "https://github.com/bhtme/hassio-addons"

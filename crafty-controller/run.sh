@@ -550,10 +550,11 @@ else
     printf_warn "SSL certificates not found in /ssl, using Crafty's own self-signed certificates"
 fi
 
-# Ensure proper permissions on all directories
+# Ensure proper permissions on all directories (including symlink targets in DATA_DIR)
 printf_info "Checking permissions on Crafty installation..."
 cd "${CRAFTY_HOME}"
-chown -R crafty:root "${CRAFTY_HOME}"
+chown -R crafty:root "${DATA_DIR}" "${CRAFTY_HOME}"
+chmod -R u+rwX,g+rwX "${DATA_DIR}"
 
 if needs_permission_repair; then
     printf_info "Permission issues detected, starting repair..."
@@ -562,8 +563,8 @@ else
     printf_info "Permissions appear correct, skipping repair..."
 fi
 
-# Configure Crafty server ports
-export CRAFTY_WEBSERVER_PORT=8433
+# Configure Crafty server ports (matches ingress_port 8443)
+export CRAFTY_WEBSERVER_PORT=8443
 export CRAFTY_WEBSERVER_HOST="0.0.0.0"
 
 # Debug output of directory contents
