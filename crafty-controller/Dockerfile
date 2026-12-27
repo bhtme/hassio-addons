@@ -1,16 +1,17 @@
 ARG BUILD_FROM=registry.gitlab.com/crafty-controller/crafty-4:latest
 FROM ${BUILD_FROM}
 
-# Install jq for JSON parsing
-RUN apt-get update && apt-get install -y jq lsof curl nano sqlite3 && rm -rf /var/lib/apt/lists/*
+# Install jq, nginx (for HA Ingress HTTP->HTTPS proxy), and utilities
+RUN apt-get update && apt-get install -y jq lsof curl nano sqlite3 nginx && rm -rf /var/lib/apt/lists/*
 
 # Define additional Home Assistant environment variables
 ENV PYTHONUNBUFFERED=1 \
     DATA_DIR=/share/crafty
 
-# Copy Home Assistant addon run script and Bedrock maintainer
+# Copy Home Assistant addon run script, Bedrock maintainer, and Ingress proxy config
 COPY run.sh /run.sh
 COPY bedrock_maintainer.py /bedrock_maintainer.py
+COPY nginx-ingress.conf /etc/nginx/crafty-ingress.conf
 RUN chmod a+x /run.sh /bedrock_maintainer.py
 
 # Expose additional Home Assistant addon ports

@@ -577,6 +577,10 @@ export CRAFTY_WEBSERVER_HOST="0.0.0.0"
 # printf_debug "Debug: Logs folder contents: ${DATA_DIR}/logs"
 # ls -la ${DATA_DIR}/logs
 
+# Start Ingress HTTP->HTTPS proxy (127.0.0.1:8444 -> https://127.0.0.1:8443)
+printf_info "Starting Ingress reverse proxy on 127.0.0.1:8444..."
+nginx -c /etc/nginx/crafty-ingress.conf || printf_warn "Failed to start Ingress nginx proxy"
+
 # Start periodic database sync and Bedrock maintainer in the background
 periodic_db_sync &
 PERIODIC_SYNC_PID=$!
