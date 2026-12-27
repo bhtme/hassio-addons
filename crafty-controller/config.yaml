@@ -1,10 +1,10 @@
 # Created with assistance from chatGPT and Claude
 name: Crafty Controller
-version: "1.1.0"
+version: "1.1.1"
 slug: crafty-controller
-description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (TCP+UDP) and built-in IP sync / auto-update.
+description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (host_network TCP+UDP) and built-in IP sync / auto-update.
 url: "https://github.com/bhtme/hassio-addons"
-webui: "https://[HOST]:[PORT:8433]"
+webui: "https://[HOST]:8443"
 panel_icon: mdi:server
 panel_title: Crafty
 
@@ -14,7 +14,7 @@ startup: application
 boot: auto
 init: false
 s6-overlay: false
-#host_network: false
+host_network: true
 homeassistant_api: false
 #environment: { "PYTHONUNBUFFERED": "1" }
 backup: cold
@@ -34,10 +34,8 @@ ports:
   8443/tcp: 8433 # HTTPS WebUI
   8123/tcp: 8022 # Dynmap (optional)
   8100/tcp: 8023 # BlueMap (optional)
-  19132/tcp: 19132 # Bedrock 1.26.70+ (NetherNet TCP)
-  19132/udp: 19132 # Bedrock (UDP)
-  19133/tcp: 19133 # Additional Bedrock (TCP)
-  19133/udp: 19133 # Additional Bedrock (UDP)
+  19132/udp: 19132 # Bedrock (TCP+UDP exposed via host_network)
+  19133/udp: 19133 # Additional Bedrock (TCP+UDP exposed via host_network)
   19134/udp: 19134 #Geyser/Floodgate Port for Bedrock Clients
   19135/udp: 19135 #Additional Geyser/Floodgate Port for Bedrock Clients
   19136/udp: 19136 #Additional Geyser/Floodgate Port for Bedrock Clients
@@ -56,10 +54,8 @@ ports_description:
   8443/tcp: 8433 "HTTPS Web interface"
   8123/tcp: 8022 "Dynmap (optional)"
   8100/tcp: 8023 "BlueMap (optional)"
-  19132/tcp: 19132 "Bedrock 1.26.70+ (TCP)"
-  19132/udp: 19132 "Bedrock (UDP)"
-  19133/tcp: 19133 "Additional Bedrock (TCP)"
-  19133/udp: 19133 "Additional Bedrock (UDP)"
+  19132/udp: 19132 "Bedrock (TCP+UDP via host_network)"
+  19133/udp: 19133 "Additional Bedrock (TCP+UDP via host_network)"
   19134/udp: 19134 "Geyser/Floodgate Port for Bedrock Clients"
   19135/udp: 19135 "Geyser/Floodgate Port for Bedrock Clients"
   19136/udp: 19136 "Geyser/Floodgate Port for Bedrock Clients"
