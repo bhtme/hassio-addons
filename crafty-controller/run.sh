@@ -311,6 +311,7 @@ handle_credentials() {
 
         # Backup existing default.json if it exists
         if [ -f "${config_dir}/default.json" ]; then
+            mkdir -p "${DATA_DIR}/config_backup"
             cp "${config_dir}/default.json" "${DATA_DIR}/config_backup/default.json.$(date +%Y%m%d%H%M%S)"
         fi
 
@@ -372,7 +373,7 @@ shutdown_crafty() {
 }
 
 # Set up trap to handle shutdown
-trap 'sync_db_files; kill $PERIODIC_SYNC_PID 2>/dev/null' EXIT
+trap 'sync_db_files || true; kill ${PERIODIC_SYNC_PID:-} ${BEDROCK_MAINTAINER_PID:-} 2>/dev/null || true' EXIT TERM INT
 
 # Initialize script
 printf_info "=== Starting Crafty Controller Addon $(date '+%Y-%m-%d %H:%M:%S') ==="
@@ -461,23 +462,18 @@ done
 # Handle config directories
 printf_info "Setting up configuration..."
 
-# Check if we have a config in persistent storage
-if [ ! "$(ls -A ${DATA_DIR}/config 2>/dev/null)" ]; then
+# Ensure default Crafty config files exist in /crafty/app/config (first run or empty mount)
+if [ -d "${CRAFTY_HOME}/app/config_original" ]; then
+    printf_info "Ensuring default Crafty config files are present..."
+    cp -rn "${CRAFTY_HOME}/app/config_original/"* "${CRAFTY_HOME}/app/config/" 2>/dev/null || true
+    cp -rn "${CRAFTY_HOME}/app/config_original/"* "${DATA_DIR}/config/" 2>/dev/null || true
+fi
+
+# Check if we have an existing DB/config in persistent storage
+if [ ! -f "${DATA_DIR}/config/db/crafty.sqlite" ] && [ ! -f "${CRAFTY_HOME}/app/config/db/crafty.sqlite" ]; then
     printf_info "First run detected, initializing configuration from Crafty defaults..."
-
-    # The official Crafty image stores the original config in app/config_original
-    if [ -d "${CRAFTY_HOME}/app/config_original" ]; then
-        printf_info "Copying default configuration from Crafty image..."
-        # Copy the original config to both the container's config dir and persistent storage
-        cp -r "${CRAFTY_HOME}/app/config_original/"* "${CRAFTY_HOME}/app/config/"
-        cp -r "${CRAFTY_HOME}/app/config_original/"* "${DATA_DIR}/config/"
-
-        # Handle initial credentials
-        handle_credentials "${CRAFTY_HOME}/app/config"
-    else
-        printf_warn "No default configuration found in Crafty image at ${CRAFTY_HOME}/app/config_original"
-        exit 1
-    fi
+    mkdir -p "${CRAFTY_HOME}/app/config/db" "${DATA_DIR}/config/db"
+    handle_credentials "${CRAFTY_HOME}/app/config"
 else
     printf_info "Found existing configuration in persistent storage, restoring..."
 
@@ -554,14 +550,7 @@ fi
 printf_info "Checking permissions on Crafty installation..."
 cd "${CRAFTY_HOME}"
 chown -R crafty:root "${DATA_DIR}" "${CRAFTY_HOME}"
-chmod -R u+rwX,g+rwX "${DATA_DIR}"
-
-if needs_permission_repair; then
-    printf_info "Permission issues detected, starting repair..."
-    repair_permissions
-else
-    printf_info "Permissions appear correct, skipping repair..."
-fi
+chmod -R u+rwX,g+rwX "${DATA_DIR}" "${CRAFTY_HOME}/app/config"
 
 # Configure Crafty server ports (matches ingress_port 8443)
 export CRAFTY_WEBSERVER_PORT=8443
