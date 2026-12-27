@@ -241,8 +241,8 @@ safe_db_copy() {
             sync
             printf_info "Final sync completed"
         else
-            printf_warn "Main database file not found in source directory"
-            return 1
+            printf_warn "Main database file not found in source directory (fresh install - Crafty will initialize it)"
+            return 0
         fi
     else
         printf_warn "Source directory does not exist: ${src}"
