@@ -1,6 +1,6 @@
 # Created with assistance from chatGPT and Claude
 name: Crafty Controller
-version: "1.1.8"
+version: "1.1.9"
 slug: crafty-controller
 description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (host_network TCP+UDP) and built-in IP sync / auto-update.
 url: "https://github.com/bhtme/hassio-addons"
@@ -17,10 +17,9 @@ host_network: true
 homeassistant_api: false
 backup: cold
 
-# Enable Ingress (HTTP proxy on 127.0.0.1:8444 -> Crafty HTTPS on 8443)
+# Enable Ingress (HTTP proxy on port 8444 -> Crafty HTTPS on 8443)
 ingress: true
 ingress_port: 8444
-ingress_entry: "/"
 ingress_stream: true
 
 map:
