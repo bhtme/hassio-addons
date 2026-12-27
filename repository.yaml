@@ -1,4 +1,4 @@
 ---
-name: The BFG's Home Assistant add-on repository
-url: https://github.com/elysiandc/hassio-addons
-maintainer: The BFG
+name: bhtme Home Assistant Add-ons (Crafty Bedrock 1.26.70+)
+url: https://github.com/bhtme/hassio-addons
+maintainer: bhtme

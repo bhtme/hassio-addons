@@ -1,9 +1,9 @@
 # Created with assistance from chatGPT and Claude
 name: Crafty Controller
-version: "1.0.7"
+version: "1.1.0"
 slug: crafty-controller
-description: A Home Assistant add-on for Crafty Controller, a Minecraft server management panel.
-url: "https://github.com/elysiandc/hassio-addons"
+description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (TCP+UDP) and built-in IP sync / auto-update.
+url: "https://github.com/bhtme/hassio-addons"
 webui: "https://[HOST]:[PORT:8433]"
 panel_icon: mdi:server
 panel_title: Crafty
@@ -34,8 +34,10 @@ ports:
   8443/tcp: 8433 # HTTPS WebUI
   8123/tcp: 8022 # Dynmap (optional)
   8100/tcp: 8023 # BlueMap (optional)
-  19132/udp: 19132 # Bedrock
-  19133/udp: 19133 # Additional Bedrock
+  19132/tcp: 19132 # Bedrock 1.26.70+ (NetherNet TCP)
+  19132/udp: 19132 # Bedrock (UDP)
+  19133/tcp: 19133 # Additional Bedrock (TCP)
+  19133/udp: 19133 # Additional Bedrock (UDP)
   19134/udp: 19134 #Geyser/Floodgate Port for Bedrock Clients
   19135/udp: 19135 #Additional Geyser/Floodgate Port for Bedrock Clients
   19136/udp: 19136 #Additional Geyser/Floodgate Port for Bedrock Clients
@@ -54,8 +56,10 @@ ports_description:
   8443/tcp: 8433 "HTTPS Web interface"
   8123/tcp: 8022 "Dynmap (optional)"
   8100/tcp: 8023 "BlueMap (optional)"
-  19132/udp: 19132 "Bedrock"
-  19133/udp: 19133 "Additional Bedrock"
+  19132/tcp: 19132 "Bedrock 1.26.70+ (TCP)"
+  19132/udp: 19132 "Bedrock (UDP)"
+  19133/tcp: 19133 "Additional Bedrock (TCP)"
+  19133/udp: 19133 "Additional Bedrock (UDP)"
   19134/udp: 19134 "Geyser/Floodgate Port for Bedrock Clients"
   19135/udp: 19135 "Geyser/Floodgate Port for Bedrock Clients"
   19136/udp: 19136 "Geyser/Floodgate Port for Bedrock Clients"
@@ -83,11 +87,19 @@ options:
   username: "admin"
   password: null
   log_level: "info"
+  bedrock_auto_sync_public_ip: true
+  bedrock_ip_check_interval_minutes: 10
+  bedrock_auto_update: true
+  bedrock_update_hour: 4
 
 schema:
   username: str
   password: str
   log_level: list(trace|debug|info|notice|warning|error|fatal)
+  bedrock_auto_sync_public_ip: bool
+  bedrock_ip_check_interval_minutes: int(1,1440)
+  bedrock_auto_update: bool
+  bedrock_update_hour: int(0,23)
 
 environment:
   LOG_FORMAT: '"{LEVEL}: {MESSAGE}"'

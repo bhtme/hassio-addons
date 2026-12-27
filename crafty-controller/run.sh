@@ -587,9 +587,11 @@ export CRAFTY_WEBSERVER_HOST="0.0.0.0"
 # printf_debug "Debug: Logs folder contents: ${DATA_DIR}/logs"
 # ls -la ${DATA_DIR}/logs
 
-# Start periodic database sync in the background
+# Start periodic database sync and Bedrock maintainer in the background
 periodic_db_sync &
 PERIODIC_SYNC_PID=$!
+python3 /bedrock_maintainer.py &
+BEDROCK_MAINTAINER_PID=$!
 
 # Launch Crafty
 printf_info "🚀 Launching Crafty Controller with log level: ${LOG_LEVEL} (Python: ${PYTHON_LOG_LEVEL})"

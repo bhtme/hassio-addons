@@ -8,12 +8,13 @@ RUN apt-get update && apt-get install -y jq lsof curl nano sqlite3 && rm -rf /va
 ENV PYTHONUNBUFFERED=1 \
     DATA_DIR=/share/crafty
 
-# Copy Home Assistant addon run script
+# Copy Home Assistant addon run script and Bedrock maintainer
 COPY run.sh /run.sh
-RUN chmod a+x /run.sh
+COPY bedrock_maintainer.py /bedrock_maintainer.py
+RUN chmod a+x /run.sh /bedrock_maintainer.py
 
 # Expose additional Home Assistant addon ports
-EXPOSE 8433/tcp 8100/tcp 8022/tcp 8023/tcp 19132-19139/udp 25565-25570/tcp
+EXPOSE 8433/tcp 8100/tcp 8022/tcp 8023/tcp 19132-19133/tcp 19132-19139/udp 25565-25570/tcp
 
 # Home Assistant Labels
 ARG BUILD_ARCH BUILD_DATE BUILD_DESCRIPTION BUILD_NAME BUILD_REF BUILD_REPOSITORY BUILD_VERSION
