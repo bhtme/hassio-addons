@@ -4,17 +4,19 @@
 Handles:
 1. Automatic sync of server-public-ip in server.properties for Bedrock 1.26.70+ servers.
 2. Daily check against Mojang's official Bedrock Linux download API with:
-   - Real player count check via console 'list' command (works on Bedrock 1.26.70+ NetherNet).
+   - Real-time player count check via NetherNet /v1/join (with Crafty stats and console 'list' fallbacks).
    - Smart deferral when players are online (rechecks every 5 min until empty, with in-game notice).
-   - Real Crafty API state polling for backup (backing_up), stop (running), and update (updating)
-     instead of fixed short sleeps.
+   - Real Crafty API state polling for backup (backing_up), stop (running), and update (updating).
 """
 
 import datetime
+import http.client
 import json
 import os
 import re
+import socket
 import ssl
+import struct
 import time
 import urllib.error
 import urllib.request
@@ -194,10 +196,38 @@ class CraftyClient:
             log(f"Failed sending stdin command to {server_id}: {exc}")
             return False
 
-    def get_online_players(self, server_id: str):
-        """Return online player count via console 'list' command, or None if indeterminate."""
-        if not self.is_running(server_id):
+    def get_online_players(self, server_id: str, server_port: int = 19132):
+        """Return online player count via NetherNet /v1/join, Crafty stats, or console 'list' fallback."""
+        stats = self.get_stats(server_id)
+        if not bool(stats.get("running", False)):
             return 0
+
+        # 1. Direct real-time NetherNet HTTP query (zero console log spam, SO_LINGER avoids TIME_WAIT)
+        try:
+            port = int(stats.get("server_port") or server_port or 19132)
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+            try:
+                conn.connect()
+                conn.sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                conn.request("GET", "/v1/join")
+                with conn.getresponse() as resp:
+                    if resp.status == 200:
+                        data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                        if "players" in data:
+                            return int(data["players"])
+            finally:
+                conn.close()
+        except Exception:
+            pass
+
+        # 2. Crafty native NetherNet/RakNet stats (when ping succeeded)
+        if str(stats.get("int_ping_results", "")).lower() == "true":
+            try:
+                return int(stats.get("online", 0))
+            except (TypeError, ValueError):
+                pass
+
+        # 3. Fallback: console 'list' command via stdin
         if not self.send_command(server_id, "list"):
             return None
         time.sleep(2)
@@ -314,7 +344,7 @@ def check_bedrock_updates(client: CraftyClient, defer_when_online: bool, notifie
         log(f"New Bedrock version available for '{sname}': {installed} -> {latest}")
 
         was_running = client.is_running(sid)
-        players = client.get_online_players(sid) if was_running else 0
+        players = client.get_online_players(sid, srv.get("server_port", 19132)) if was_running else 0
 
         if was_running and defer_when_online and (players is None or players > 0):
             any_deferred = True
@@ -414,7 +444,7 @@ def main() -> None:
         return
 
     log(
-        f"Started v1.2 (auto_ip={auto_ip} every {ip_interval // 60}m, "
+        f"Started v1.2.1 (auto_ip={auto_ip} every {ip_interval // 60}m, "
         f"auto_update={auto_update} at {update_hour:02d}:00, defer_when_online={defer_when_online})"
     )
 
