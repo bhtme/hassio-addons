@@ -1,6 +1,6 @@
 # Created with assistance from chatGPT and Claude
 name: Crafty Controller
-version: "1.1.11"
+version: "1.2.0"
 slug: crafty-controller
 description: A Home Assistant add-on for Crafty Controller with Bedrock 1.26.70+ (host_network TCP+UDP) and built-in IP sync / auto-update.
 url: "https://github.com/bhtme/hassio-addons"
@@ -39,6 +39,7 @@ options:
   bedrock_ip_check_interval_minutes: 10
   bedrock_auto_update: true
   bedrock_update_hour: 4
+  bedrock_defer_update_when_players_online: true
 
 schema:
   username: str
@@ -48,6 +49,7 @@ schema:
   bedrock_ip_check_interval_minutes: int(1,1440)
   bedrock_auto_update: bool
   bedrock_update_hour: int(0,23)
+  bedrock_defer_update_when_players_online: bool
 
 environment:
   LOG_FORMAT: '"{LEVEL}: {MESSAGE}"'
